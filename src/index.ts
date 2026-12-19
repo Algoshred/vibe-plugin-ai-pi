@@ -5,6 +5,7 @@
  * CLI-only provider — spawns the CLI binary for prompt execution.
  */
 
+import { readFileSync } from "node:fs";
 import { Elysia } from "elysia";
 import type {
   HostServices,
@@ -487,7 +488,22 @@ function createPrereqsRoutes() {
 }
 
 const PLUGIN_NAME = PROVIDER_NAME;
-const PLUGIN_VERSION = "1.0.0";
+function readPackageVersion(): string {
+  try {
+    const pkgPath = new URL("../package.json", import.meta.url);
+    const parsed = JSON.parse(readFileSync(pkgPath, "utf-8")) as {
+      version?: unknown;
+    };
+    if (typeof parsed.version === "string" && parsed.version.trim()) {
+      return parsed.version.trim();
+    }
+  } catch {
+    /* fallback below if package.json is unavailable */
+  }
+  return "0.0.0";
+}
+
+const PLUGIN_VERSION = readPackageVersion();
 
 type PiVibePlugin = VibePlugin & {
   providers?: { ai?: AIAgentProvider };
